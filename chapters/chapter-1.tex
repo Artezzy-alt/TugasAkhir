@@ -1,0 +1,108 @@
+﻿\newpage
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\chapter{PENDAHULUAN} \label{Bab I}
+
+\section{Latar Belakang} \label{I.Latar Belakang}
+Infrastruktur data center telah berkembang menjadi tulang punggung ekosistem layanan digital modern, mendukung operasional layanan mulai dari platform perbankan, perdagangan elektronik, layanan kesehatan, hingga sistem informasi pemerintahan di seluruh dunia \cite{Fadare2025ZeroTrust}. Pertumbuhan komputasi awan \textit{(cloud computing)} dan jaringan enterprise yang eksponensial mendorong data center untuk terus berskala lebih besar dan kompleks \cite{Hammadi2014DCNSurvey}. Saat ini, sebuah data center skala besar dapat menampung puluhan ribu server yang saling terhubung, bekerja sama untuk menyediakan layanan yang harus tersedia tanpa henti \textit{(high availabity)} \cite{Hammadi2014DCNSurvey}. Keandalan dan performa data center secara langsung memengaruhi keberlangsungan bisnis organisasi yang bergantung padanya gangguan sekecil apapun dapat menyebabkan kerugian finansial maupun reputasi yang signifikan \cite{Fadare2025ZeroTrust}.
+ 
+Di dalam data center, pendekatan \textit{multi-tier} merupakan model desain yang paling umum diterapkan pada lingkungan \textit{enterprise}. Model ini didasarkan pada tiga lapisan server yang saling bergantung: \textit{Web Server, Application Server}, dan \textit{Database Server} \cite{CiscoDCDesign2011}. Dari sisi keamanan, pembagian ke dalam tiga lapisan ini memberikan manfaat isolasi seorang penyerang yang berhasil mengkompromikan \textit{Web Server} tidak serta-merta mendapatkan akses ke \textit{Application Server} maupun \textit{Database Server} \cite{CiscoDCDesign2011}. Dalam implementasinya, sebuah \textit{web server} idealnya hanya dapat berkomunikasi dengan \textit{application server} yang telah ditetapkan untuknya, melalui port tertentu saja, dan tidak lebih dari itu \cite{Hari2026MicrosegmentationZTA}. Komunikasi antar ketiga lapisan ini dari Web ke \textit{Application} ke \textit{Database} merupakan lalu lintas \textit{server-to-server} yang mengalir secara horizontal di dalam jaringan internal \textit{data center}, yang dikenal sebagai \textit{East-West traffic} \cite{CiscoDCDesign2011}. Lalu lintas ini mendominasi komunikasi di dalam data center modern, jauh melampaui lalu lintas yang masuk dari luar \textit{(North-South traffic)} \cite{CiscoDCDesign2011}. Untuk menopang beban infrastruktur semacam ini, mayoritas server di dalam data center menggunakan sistem operasi Linux sebagai platform utama: Linux menguasai 44,8 \% pangsa pasar \textit{server operating system} secara global dan menjalankan 100 \% dari 500 superkomputer terkuat di dunia \cite{Willie2026LinuxDataCenter}. Dominasi Linux yang begitu luas menjadikannya fondasi standar bagi hampir seluruh infrastruktur komputasi skala besar, dan konsekuensi dari dominasi ini terhadap keamanan jaringan inilah yang menjadi titik awal permasalahan dalam penelitian ini.
+
+Karena berjalan di atas Linux, hampir seluruh server di dalam data center secara otomatis menjalankan protokol komunikasi SSH \textit{Secure Shell} layanan administrasi jarak jauh yang hadir secara \textit{default} di hampir seluruh distribusi Linux \cite{MITRET1021004SSH}. SSH memungkinkan administrator sistem mengelola server dari lokasi mana pun melalui saluran komunikasi terenkripsi, sehingga kehadirannya di setiap server dianggap wajar dan diperlukan \cite{MITRET1021004SSH} \cite{Ruambo2025SDPBruteForce}. Namun, ketersediaan SSH secara \textit{default} di seluruh server berarti bahwa setiap mesin di dalam data center dari \textit{Web} hingga \textit{database} secara bawaan memiliki layanan yang siap menerima koneksi dari mesin mana pun di dalam jaringan yang sama. Akibat kondisi ini, penyerang bisa dengan mudah mengenali dan menebak celah keamanan \textit{attack surface} yang tersebar diseluruh jaringan internal \cite{Ruambo2025SDPBruteForce}.
+
+Serangan terhadap infrastruktur data center tidak berhenti pada saat penyerang berhasil menembus lapisan perimeter dan mengompromikan satu server yang terpapar ke publik. Setelah mendapatkan pijakan awal dan memperoleh kredensial akses yang valid, penyerang tidak perlu lagi menggunakan perangkat lunak berbahaya \textit{(malware)} khusus untuk menyebar di dalam jaringan internal. Berdasarkan kerangka kerja MITRE ATT\&CK, penyerang memanfaatkan kredensial yang valid tersebut bersama protokol administrasi yang sah \textit{(legitimate administration protocols)} seperti SSH, RDP, dan SMB untuk berpindah secara progresif antar mesin, sebuah taktik yang diklasifikasikan sebagai \textit{Lateral Movement}: \textit{Remote Services} (T1021) \cite{MITRET1021RemoteServices}. Penggunaan protokol bawaan sistem ini membuat aktivitas pergerakan penyerang sangat sulit dibedakan dari aktivitas administrator jaringan yang normal \cite{Smiliotopoulos2024LateralMovementSurvey}. Namun, dari berbagai protokol tersebut, pemanfaatan RDP (T1021.001), SMB (T1021.002), dan WinRM (T1021.006) merupakan teknik eksploitasi yang secara eksklusif menargetkan lingkungan Windows \cite{MITRET1021RemoteServices}. Karena mayoritas infrastruktur data center beroperasi menggunakan sistem operasi Linux, sub-teknik berbasis Windows tersebut tidak dapat diterapkan. Oleh karena itu, Secure Shell atau SSH (T1021.004) menjadi celah utama dan paling relevan yang dimanfaatkan untuk pergerakan lateral dalam lingkungan Linux \cite{MITRET1021004SSH}. Eksploitasi SSH antar mesin internal inilah yang menjadi ancaman paling kritis yang harus diatasi pada penelitian ini.
+
+MITRE ATT\&CK mendokumentasikan bahwa lebih dari 15 kelompok ancaman tingkat lanjut \textit{(Advanced Persistent Threat/APT)} dari berbagai negara telah menggunakan SSH secara aktif sebagai sarana \textit{Lateral Movement} \cite{MITRET1021004SSH}. Sebagai contoh, APT39 kelompok spionase siber yang terdokumentasi menggunakan SSH untuk berpindah secara senyap di antara sistem-sistem target \cite{MITRET1021004SSH}. Lazarus Group dari Korea Utara bahkan menggunakan SSH bersama utilitas PuTTY untuk menjangkau segmen jaringan yang terisolasi, membuktikan bahwa teknik ini efektif melintasi berbagai arsitektur jaringan \cite{MITRET1021004SSH}. Keragaman asal negara dan teknik dari kelompok-kelompok ancaman ini membuktikan bahwa SSH \textit{Lateral Movement} adalah taktik yang digunakan secara universal di seluruh spektrum ancaman siber global.
+
+Dalam konteks arsitektur data center tiga tier, ancaman SSH \textit{Lateral Movement} menjadi sangat nyata dan terstruktur \cite{Hari2026MicrosegmentationZTA}. Penyerang yang berhasil mengompromikan \textit{Web Server} yang menghadap ke publik dapat mengekstraksi kredensial, lalu menggunakan layanan SSH (T1021.004) untuk bergerak secara progresif semakin dalam \textit{(move deeper)} melintasi \textit{Application Server} menuju \textit{Database Server} yang merupakan aset bernilai paling tinggi \textit{(high-value asset)} \cite{Smiliotopoulos2024LateralMovementSurvey}. Di setiap langkah perpindahan, penyerang mengeksploitasi satu kelemahan arsitektural yang sama, tidak adanya pembatasan komunikasi antar-tier yang terdefinisi dan ditegakkan secara ketat. Karena pergerakan ini berlangsung sepenuhnya di dalam jaringan internal menggunakan protokol administrasi yang wajar, aktivitas tersebut sering kali tidak memicu alarm pada sistem deteksi keamanan konvensional \cite{Smiliotopoulos2024LateralMovementSurvey}.
+
+Laporan forensik global terbaru memberikan bukti kuantitatif yang sangat tajam terkait urgensi eksploitasi ini. Laporan Mandiant M-Trends 2025 mencatat bahwa dari seluruh insiden serangan siber yang melibatkan \textit{Lateral Movement}, penggunaan \textit{Remote Services} (T1021) menjadi teknik yang paling sering digunakan dalam serangan \textit{Lateral Movement} dengan persentasi 35,3\% \cite{Mandiant2025MTrends}. Secara spesifik, penyalahgunaan protokol SSH (T1021.004) tercatat dieksploitasi pada 12,9\% dari keseluruhan insiden \cite{Mandiant2025MTrends}. Sementara itu, sub-teknik teratas lainnya SMB (23,3\%) dan RDP (22,6\%) merupakan protokol eksklusif Windows, data ini secara matematis mengukuhkan SSH sebagai vektor \textit{lateral movement} nomor satu di lingkungan Linux. Di lapangan, Verizon Data Breach Investigations Report (DBIR) 2025 yang menganalisis 22.052 insiden keamanan menunjukkan bahwa ransomware terlibat dalam 44\% kasus data breach \cite{Verizon2025DBIR}. Penyebaran \textit{ransomware} sering kali memanfaatkan keberhasilan \textit{lateral movement} untuk menjangkau sistem lain di dalam jaringan. Temuan dari kedua laporan tersebut menunjukkan bahwa pengamanan terhadap akses SSH antar-server serta penerapan mekanisme segmentasi jaringan yang efektif sangat penting untuk mengurangi risiko penyebaran serangan di lingkungan data center.
+
+Model keamanan berbasis perimeter tradisional terbukti tidak mampu menghadapi pola \textit{serangan lateral movement} semacam ini \cite{Buck2021ZeroTrustReview}. Pendekatan ini mengandalkan kepercayaan implisit terhadap semua entitas yang berada di dalam jaringan internal  begitu penyerang berhasil melewati perimeter, seluruh komunikasi internal dianggap aman secara otomatis \cite{Buck2021ZeroTrustReview}. Kondisi ini oleh para peneliti disebut sebagai "model cangkang telur" \textit{(eggshell model)}: keras di luar, namun tidak terlindungi sama sekali di dalam \cite{Sangers2019LateralMovementABC}. \textit{Firewall} konvensional yang hanya mengawasi lalu lintas dari luar \textit{(North-South traffic)} tidak memiliki visibilitas terhadap komunikasi antar-server di dalam jaringan \textit{(East-West traffic)} \cite{Guo2023ZeroTrustSDN}.
+
+Sebagai jawaban atas keterbatasan model perimeter, \textit{Zero Trust Architecture} (ZTA) hadir dengan prinsip fundamental \textit{"never trust, always verify"} \cite{Kang2023ZeroTrustSurvey}. Berdasarkan NIST SP 800-207, ZTA mendefinisikan paradigma keamanan yang tidak lagi mengandalkan lokasi jaringan sebagai dasar kepercayaan; setiap permintaan akses dari entitas mana pun harus diverifikasi secara eksplisit sebelum diizinkan \cite{Rose2020ZeroTrustNIST}. NIST SP 800-207 mendefinisikan tiga komponen logis utama ZTA: \textit{Policy Engine} (PE) yang mengambil keputusan akses, \textit{Policy Administrator} (PA) yang menerjemahkan keputusan tersebut menjadi perintah yang dapat dieksekusi, dan \textit{Policy Enforcement Point} (PEP) yang secara fisik menerapkan keputusan pada setiap aliran lalu lintas \cite{Rose2020ZeroTrustNIST}. Prinsip \textit{least privilege} juga diterapkan secara ketat setiap entitas hanya diberikan akses minimal yang diperlukan untuk menjalankan fungsinya \cite{Rose2020ZeroTrustNIST}.
+
+Mekanisme penegakan ZTA yang paling efektif di level jaringan adalah \textit{microsegmentation} pembatasan komunikasi pada granularitas per-aliran data berdasarkan kebijakan yang terdefinisi secara eksplisit \cite{Hari2026MicrosegmentationZTA}. Pendekatan ini bekerja dengan mendefinisikan kebijakan \textit{whitelist} yang hanya mengizinkan jalur komunikasi yang memang diperlukan antar-tier, sementara seluruh komunikasi yang tidak terdaftar diblokir secara otomatis \textit{(default-deny)} \cite{Syrotynskyi2025Microsegmentation}. Dengan mekanisme ini, apabila suatu server berhasil disusupi oleh penyerang, pergerakan menuju server atau tier lain dapat dibatasi karena akses tersebut tidak termasuk dalam aturan yang diizinkan \cite{Hari2026MicrosegmentationZTA}. Selain itu, pendekatan ini tidak bergantung pada deteksi anomali berbasis machine learning, melainkan pada aturan akses yang telah ditetapkan sehingga lebih mudah untuk dipantau dan dievaluasi.
+
+Untuk mengimplementasikan kebijakan \textit{microsegmentation} secara terpusat dan real-time di seluruh jaringan, diperlukan infrastruktur yang dapat diprogram secara dinamis. \textit{Software-Defined Networking} (SDN) memenuhi kebutuhan ini dengan memisahkan \textit{control plane} (lapisan pengambilan keputusan) dari \textit{data plane} (lapisan pengiriman paket), sehingga seluruh jaringan dapat dikelola dan diprogram dari satu titik terpusat \cite{MiguelAlonso2023OpenFlowDCN}. Dengan kemampuan \textit{global view} ini, perubahan kebijakan keamanan dapat diterapkan secara serentak ke seluruh \textit{switch} dalam hitungan detik tanpa konfigurasi per-perangkat \cite{MiguelAlonso2023OpenFlowDCN}. Dalam kerangka penelitian ini, OpenDaylight (ODL) \textit{Controller} diposisikan sebagai \textit{Policy Decision Point} (PDP) yang mengevaluasi setiap aliran lalu lintas dan menyampaikan keputusannya ke seluruh switch melalui protokol \textit{OpenFlow} \cite{Katsis2024ZTSDN}. Penegakan kebijakan ini dilakukan secara konsisten berdasarkan aturan yang telah ditentukan. Setiap pelanggaran terhadap \textit{Communication Policy Matrix } dapat ditangani secara \textit{real-time} tanpa memerlukan proses pelatihan data maupun intervensi administrator \cite{Katsis2024ZTSDN}.
+
+Penelitian ini mensimulasikan lingkungan data center dengan topologi \textit{Fat-Tree}, yang dipilih karena karakteristik yang mendukung konektivitas tinggi antar server \cite{Fawzi2025SDNFatTree}. Topologi ini menyediakan banyak jalur komunikasi \textit{(multiple paths)} sehingga setiap server dapat berkomunikasi dengan server lain melalui jalur yang tersedia dalam jaringan \cite{Hacham2022LoadBalancingFatTree}. Kondisi tersebut memungkinkan simulasi lalu lintas \textit{East-West} antar server yang umum terjadi pada lingkungan data center, sehingga sesuai untuk menguji efektivitas mekanisme keamanan dalam mitigasi \textit{Lateral Movement} \cite{Fawzi2025SDNFatTree} \cite{Hacham2022LoadBalancingFatTree}. Selain itu, topologi ini menyediakan full bisection bandwidth dan jalur ganda \textit{(multipath)} yang memastikan bahwa penurunan performa akibat penerapan kebijakan ZTA dapat terukur secara akurat tanpa terdistorsi oleh bottleneck topologi \cite{Hacham2022LoadBalancingFatTree}. Seluruh simulasi dijalankan menggunakan Mininet sebagai emulator jaringan dengan ODL sebagai kontroller.
+
+
+Sebagai platform simulasi, penelitian ini menggunakan topologi Fat-Tree yang merupakan standar arsitektur data center skala besar. Topologi ini dipilih karena menyediakan \textit{full bisection bandwidth}  memastikan tidak ada bottleneck meskipun seluruh server berkomunikasi secara bersamaan — serta jalur ganda \textit{(multipath)} yang mendukung ketahanan terhadap kegagalan link. Kombinasi SDN dengan topologi Fat-Tree menghasilkan infrastruktur yang tidak hanya berperforma tinggi, tetapi juga sepenuhnya dapat diprogram untuk menerapkan kebijakan keamanan ZTA secara konsisten di seluruh lapisan jaringan. Seluruh simulasi dijalankan menggunakan Mininet sebagai emulator jaringan dengan ODL sebagai kontroler tunggal.
+
+
+\section{Rumusan Masalah} \label{I.Rumusan Masalah}
+
+Berdasarkan latar belakang yang telah diuraikan di atas, maka permasalahan penelitian dirumuskan sebagai berikut: \par
+\begin{enumerate}
+    \item Bagaimana merancang dan mengimplementasikan \textit{Communication Policy Matrix} sebagai mekanisme \textit{microsegmentation} berbasis ZTA pada SDN data center topologi Fat-Tree untuk mencegah serangan SSH \textit{Lateral Movement} (T1021.004)?
+    \item Bagaimana dampak penerapan kebijakan Zero Trust tersebut \textit{(security-performance trade-off)} terhadap kinerja komunikasi \textit{East-West} dalam arsitektur data center saat diuji menggunakan variasi beban lalu lintas jaringan?
+
+\end{enumerate}
+
+
+\section{Tujuan Penelitian} \label{I.Tujuan}
+Berdasarkan rumusan masalah yang telah diuraikan di atas, maka tujuan dari penelitian ini adalah: \par
+
+\begin{enumerate}
+    \item Merancang dan mengimplementasikan \textit{Communication Policy Matrix} sebagai mekanisme \textit{microsegmentation} deterministik berbasis ZTA pada SDN data center topologi Fat-Tree, guna memitigasi serangan SSH \textit{Lateral Movement} (T1021.004) antar-tier aplikasi.
+    \item Mengevaluasi dan menganalisis dampak kinerja \textit{(security-performance trade-off)} dari penerapan aturan pemblokiran ZTA tersebut terhadap metrik \textit{Quality of Service} (QoS) lalu lintas komunikasi \textit{East-West}, meliputi pengukuran \textit{throughput}, \textit{delay (latency)}, dan \textit{packet loss} dalam berbagai skenario pembebanan jaringan.
+    
+\end{enumerate}
+
+
+\section{Batasan Masalah} \label{I.Batasan}
+Batasan masalah dari penelitian adalah sebagai berikut: \par
+
+\begin{enumerate}
+    \item Penelitian ini secara eksklusif menggunakan topologi jaringan Fat-Tree (k=4) yang divirtualisasikan dan disimulasikan menggunakan emulator Mininet.
+
+    \item  Jaringan data center dikonfigurasikan secara logis ke dalam arsitektur tiga lapisan \textit{(three-tier)}, yang terdiri dari \textit{Web Server}, \textit{Application Server}, dan \textit{Database Server}.
+
+    \item Pengendalian jaringan \textit{(control plane)} dikelola menggunakan arsitektur pengontrol tunggal \textit{(single controller)} berbasis OpenDaylight (ODL).
+    
+    \item Fokus skenario serangan murni dibatasi pada pergerakan lateral berbasis SSH \textit{(SSH Lateral Movement} - MITRE ATT\&CK T1021.004). Penelitian tidak mencakup eksploitasi sistem operasi Windows (seperti RDP atau SMB) maupun teknik perolehan kredensial awal.
+    
+    \item Skenario ancaman mengasumsikan bahwa penyerang telah memiliki pijakan awal \textit{(initial foothold)} di dalam jaringan, yaitu berhasil mengompromikan satu node (misalnya di Web Tier) dan telah memegang kredensial administrasi yang sah untuk berekspansi.
+    
+    \item Pendekatan keamanan bersifat murni deterministik melalui \textit{Communication Policy Matrix} \textit{(whitelist microsegmentation antar-tier)}. Penelitian ini tidak menggunakan algoritma \textit{Machine Learning, Deep Learning}, maupun analisis probabilistik untuk deteksi anomali.
+    
+    \item Mengingat pendekatan keamanan berbasis \textit{whitelist statis} rentan terhadap perubahan infrastruktur jaringan yang cepat, lingkungan simulasi data center dalam penelitian ini diasumsikan bersifat statis (tidak ada penambahan, pengurangan, atau perombakan alamat IP host secara dinamis selama pengujian).
+
+    \item Analisis \textit{security-performance trade-off} dibatasi pada pengukuran dampak kebijakan ZTA terhadap QoS komunikasi antar-server \textit{(East-West traffic)}, dengan metrik yang diamati berfokus pada \textit{throughput, delay (latency)}, dan \textit{packet loss}.
+  
+\end{enumerate}
+
+\section{Manfaat Penelitian} \label{I.Manfaat}
+Berikut adalah manfaat yang diharapkan dari penelitian ini: \par
+\begin{enumerate}
+    \item 
+    
+    \item 
+    
+    \item 
+    
+    \item 
+\end{enumerate}
+
+
+\section{Sistematika Penulisan} \label{I.Sistematika}
+Sistematika penulisan berisi pembahasan apa yang akan ditulis disetiap Bab. Sistematika pada umumnya berupa paragraf yang setiap paragraf mencerminkan bahasan setiap Bab. \par
+\subsection{Bab I Pendahuluan}
+Bab ini memuat penjelasan mengenai latar belakang yang menjadi dasar penelitian ini. Latar belakang tersebut menjelaskan tentang konteks permasalahan yang dihadapi dan urgensi penelitian yang dilakukan. Selanjutnya, disajikan rumusan masalah yang merupakan identifikasi masalah yang ingin diselesaikan melalui penelitian ini. Peneliti juga menguraikan tujuan dari penelitian, batasan ruang lingkup penelitian agar fokus, serta manfaat yang diharapkan dari penelitian ini baik untuk pengembangan ilmu pengetahuan maupun untuk praktik di lapangan. Pada bagian ini juga dijelaskan sistematika penulisan yang memuat susunan dan isi tiap bab yang ada dalam tugas akhir ini.
+
+\subsection{Bab II Tinjauan Pustaka}
+Bab ini menyajikan kajian teori yang relevan dengan topik penelitian. Tinjauan pustaka mencakup penelitian terdahulu yang memiliki hubungan dengan penelitian ini, serta teori-teori yang mendasari pokok bahasan penelitian. Dalam bagian ini, peneliti akan mengkaji berbagai literatur yang dapat memberikan pemahaman lebih mendalam terkait topik yang diteliti.
+
+\subsection{Bab III Metodologi Penelitian}
+Bab ini berisi penjelasan rinci mengenai metode yang digunakan dalam penelitian ini. Selanjutnya, dijelaskan pula rancangan pengujian yang akan dilakukan untuk mengukur dan menganalisis hasil penelitian.
+
+\subsection{Bab IV Hasil dan Pembahasan}
+Bab ini memaparkan hasil yang diperoleh dari implementasi dan pengujian yang telah dilakukan dalam penelitian. Peneliti juga menganalisis dan mengevaluasi hasil yang diperoleh untuk memberikan gambaran yang jelas tentang pencapaian tujuan penelitian.
+
+\subsection{Bab V Kesimpulan dan Saran}
+Bab ini memaparkan kesimpulan yang diambil berdasarkan hasil analisis dan pembahasan yang telah dilakukan. Peneliti merangkum temuan utama dari penelitian ini dan memberikan saran untuk penelitian lebih lanjut. Saran tersebut bisa mencakup perbaikan atau pengembangan lebih lanjut dari penelitian yang dilakukan, serta rekomendasi yang dapat diambil untuk implementasi di masa depan.
+
+

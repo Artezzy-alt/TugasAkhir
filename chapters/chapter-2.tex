@@ -1,0 +1,422 @@
+\newpage
+\chapter{TINJAUAN PUSTAKA} \label{Bab II}
+
+\section{Tinjauan Pustaka} \label{II.Tinjauan}
+Tinjauan pustaka berikut memaparkan berbagai penelitian terdahulu yang memiliki relevansi dengan topik yang diteliti serta menjadi landasan utama dalam penyusunan tugas akhir ini. Kajian ini bertujuan untuk memberikan gambaran mengenai perkembangan penelitian yang berkaitan dengan mitigasi serangan \textit{SSH Lateral Movement}, penerapan \textit{Zero Trust Architecture} pada jaringan berbasis \textit{Software-Defined Networking} (SDN), \textit{microsegmentation} antar-tier aplikasi, serta penggunaan topologi \textit{Fat-Tree} sebagai infrastruktur data center. Selain itu, tinjauan pustaka juga membantu dalam mengidentifikasi kelebihan dan keterbatasan dari penelitian sebelumnya sehingga dapat dirumuskan kontribusi yang membedakan penelitian ini. Adapun 5 (lima) penelitian yang dijadikan sebagai acuan utama diuraikan sebagai berikut
+
+Penelitian yang dilakukan oleh Hari et al. pada tahun 2024 menyajikan sebuah kerangka kerja \textit{microsegmentation} berbasis tiga \textit{tier} untuk jaringan enterprise di bawah naungan \textit{Zero Trust Architecture}. Penulis menyoroti bahwa model keamanan berbasis perimeter tradisional semakin tidak memadai dalam menghadapi ancaman internal dan pergerakan lateral (\textit{lateral movement}). Penelitian ini mengusulkan arsitektur yang memecah jaringan menjadi segmen-segmen logis berdasarkan fungsi aplikasi, yaitu lapisan antarmuka web, logika aplikasi, dan basis data (\textit{Web-App-DB tier}). Hasil evaluasi menunjukkan efektivitas yang sangat baik dalam membatasi akses tidak sah dan mencegah penyebaran ancaman di dalam jaringan internal. Meskipun demikian, penelitian ini memiliki keterbatasan karena implementasinya difokuskan pada infrastruktur enterprise umum secara konseptual dan tidak secara spesifik mengeksplorasi penggunaan \textit{Software-Defined Networking} (SDN) terpusat dengan protokol OpenFlow pada topologi data center skala besar seperti \textit{Fat-Tree}. Selain itu, penelitian tersebut belum menganalisis skenario respons dinamis yang mengisolasi mesin penyerang secara otomatis jika terdeteksi percobaan pelanggaran aliran komunikasi spesifik seperti \textit{SSH Lateral Movement} (T1021.004).
+
+Penelitian yang dilakukan oleh Smiliotopoulos et al. pada tahun 2024 menyajikan sebuah studi tinjauan sistematis (\textit{systematic survey}) yang mengkaji berbagai teknik dan metode untuk mendeteksi \textit{lateral movement} dalam konteks \textit{cyber kill chain} dan kerangka kerja MITRE ATT\&CK. Penulis menganalisis puluhan studi dari tahun 2015 hingga 2024 dan mengidentifikasi bahwa \textit{lateral movement} — yang didefinisikan sebagai aktivitas yang memungkinkan penyerang bergerak semakin dalam ke dalam jaringan secara progresif — merupakan salah satu taktik paling berbahaya dalam rantai serangan modern. Temuan utama penelitian ini menunjukkan bahwa teknik \textit{lateral movement} berbasis protokol administrasi yang sah (seperti SSH) termasuk dalam kategori yang paling sulit dideteksi karena lalu lintasnya membaur (\textit{blend in}) dengan aktivitas jaringan normal. Penelitian ini juga mengidentifikasi bahwa sebagian besar metode deteksi yang ada mengandalkan pendekatan \textit{machine learning} dan pemodelan anomali, yang membutuhkan ketersediaan dataset berlabel yang representatif. Keterbatasan utama penelitian ini adalah sifatnya yang berupa survei tanpa implementasi solusi konkret, sehingga tidak memberikan mekanisme pencegahan (\textit{preventive}). Penelitian ini tidak membahas bagaimana SDN dapat dimanfaatkan sebagai mesin penegakan kebijakan (\textit{enforcement engine}) untuk memblokir \textit{lateral movement} secara proaktif sebelum terjadi, maupun mengevaluasi efektivitas pendekatan berbasis \textit{whitelist} dalam arsitektur \textit{Zero Trust}.
+
+Penelitian yang dilakukan oleh Katsis dan Bertino pada tahun 2024 mengusulkan ZT-SDN, sebuah kerangka \textit{Zero Trust Architecture} berbasis \textit{machine learning} yang dirancang untuk jaringan berbasis SDN. Penulis mengidentifikasi bahwa SDN, meskipun menawarkan fleksibilitas tinggi melalui pemisahan \textit{control plane} dan \textit{data plane}, tidak memiliki mekanisme keamanan bawaan yang cukup untuk mencegah komunikasi tidak sah antar komponen jaringan. Metode yang diusulkan menggunakan pendekatan \textit{iterative learning}: ZT-SDN secara otomatis mengamati pola komunikasi jaringan selama fase pelatihan, mengekstrak pola yang sah menggunakan teknik \textit{association rule mining}, lalu menghasilkan \textit{flow rule} berbasis ZTA yang mengizinkan hanya pola yang telah dipelajari. Hasil penelitian menunjukkan bahwa ZT-SDN mampu menghasilkan aturan akses \textit{Zero Trust} secara otomatis tanpa konfigurasi manual dan beradaptasi terhadap perubahan pola komunikasi jaringan. Meskipun demikian, pendekatan berbasis \textit{machine learning} ini memiliki keterbatasan yang signifikan: \textit{framework} membutuhkan fase pelatihan ekstensif sebelum dapat beroperasi, dan keputusan yang dihasilkan bersifat probabilistik sehingga sulit untuk diaudit secara eksplisit. Selain itu, penelitian ini tidak mengimplementasikan \textit{microsegmentation} eksplisit berbasis tier aplikasi (Web-App-Database), dan tidak mensimulasikan isolasi ancaman pada skenario serangan spesifik mitigasi \textit{SSH Lateral Movement} (T1021.004).
+
+Penelitian yang dilakukan oleh Guo et al. pada tahun 2023 mengusulkan IZTSDN (\textit{Intelligent Zero Trust SDN}), sebuah kerangka keamanan yang mengintegrasikan \textit{Zero Trust Architecture} dengan \textit{deep learning} untuk melindungi lingkungan SDN dari serangan \textit{lateral movement} yang dilakukan oleh pengguna internal berbahaya (\textit{malicious insider}). Penulis mengembangkan model deteksi anomali lalu lintas berbasis \textit{deep learning} (CALSeq2Seq) yang menganalisis perilaku pengguna jaringan secara \textit{real-time}, di mana SDN \textit{controller} berperan sebagai \textit{Policy Decision Point} (PDP) yang mengotorisasi atau memblokir akses berdasarkan keluaran model tersebut. Platform simulasi dikembangkan menggunakan Mininet yang diperluas (MiniIZTA) untuk mendukung komponen ZTA. Hasil evaluasi menunjukkan bahwa IZTSDN mencapai akurasi deteksi anomali di atas 98\% pada dataset pengujian dan berhasil mengimplementasikan proses otorisasi dinamis berbasis profil perilaku pengguna. Keterbatasan penelitian ini terletak pada kebutuhan sumber daya komputasi yang besar untuk melatih dan menjalankan model \textit{deep learning}, serta ketergantungan pada dataset pelatihan yang berlabel. Penelitian ini juga tidak menggunakan topologi \textit{Fat-Tree} sebagai representasi infrastruktur data center, tidak mengimplementasikan matriks \textit{microsegmentation} statis berbasis tier, dan tidak menyajikan analisis kuantitatif mengenai dampak implementasi aturan keamanan terhadap performa jaringan secara \textit{real-time} (seperti \textit{throughput} dan \textit{latency}).
+
+Penelitian yang dilakukan oleh Fawzi dan Din pada tahun 2025 menginvestigasi optimasi skalabilitas dan performa topologi \textit{Fat-Tree} dalam lingkungan SDN, dengan fokus pada dampak teknik \textit{sleep mode} terhadap efisiensi jaringan dan konsumsi energi pada data center. Penulis mensimulasikan topologi \textit{Fat-Tree} 8-pod menggunakan Mininet dengan SDN \textit{controller} dan protokol OpenFlow, kemudian membandingkan tiga pendekatan \textit{routing}: ECMP (\textit{Equal-Cost Multi-Path}), algoritma Dijkstra, dan teknik \textit{sleep mode}. Hasil penelitian menunjukkan bahwa teknik \textit{sleep mode} meningkatkan \textit{bandwidth utilization} dan \textit{throughput} secara signifikan, sementara topologi \textit{Fat-Tree} terbukti mendukung \textit{full bisection bandwidth} dan ketahanan terhadap kegagalan \textit{link} melalui jalur redundannya. Penelitian ini juga memvalidasi bahwa Mininet merupakan platform simulasi yang sangat kapabel untuk mengevaluasi jaringan SDN berbasis \textit{Fat-Tree}. Keterbatasan mendasar penelitian ini adalah fokusnya yang sepenuhnya pada aspek performa jaringan tanpa mempertimbangkan aspek keamanan siber sama sekali. Penelitian ini tidak mengimplementasikan mekanisme \textit{Zero Trust}, tidak mensimulasikan skenario serangan siber, dan tidak membahas bagaimana topologi \textit{Fat-Tree} dapat dikonfigurasi untuk melindungi komunikasi \textit{East-West} dari ancaman pergerakan progesif peretas. Dengan demikian, terdapat kesenjangan yang signifikan antara infrastruktur \textit{Fat-Tree} SDN yang telah tervalidasi secara performa dan kebutuhan untuk melindunginya dari ancaman \textit{SSH Lateral Movement}.
+
+
+
+Penelitian-penelitian yang menjadi referensi penulis dijabarkan pada Tabel \ref{table:2.literasi} di bawah ini. \par
+
+\begin{landscape}
+\begingroup
+\setlength{\LTleft}{0cm}
+\setlength{\LTright}{\fill}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.4cm}|p{1.7cm}|p{3.2cm}|p{3cm}|p{3.2cm}|p{4cm}|}
+	\caption{Literasi Penelitian Terdahulu}
+	\label{table:2.literasi}\\
+	\hline
+	\textbf{No.} & \textbf{Peneliti} & \textbf{Judul} & \textbf{Permasalahan} & \textbf{Metode} & \textbf{Hasil} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{No.} & \textbf{Peneliti} & \textbf{Judul} & \textbf{Permasalahan} & \textbf{Metode} & \textbf{Hasil} \\
+	\hline
+	\endhead
+	1. & Sharma \textit{et al.} (2022) \cite{Sharma2022HarmfulMemes} & \textit{Detecting and Understanding Harmful Memes: A Survey} & Minimnya studi untuk meme berbahaya termasuk \textit{self-harm} & Survei literatur dan klasifikasi tipologi meme berbahaya & Menyoroti gap penting yaitu meme \textit{self-harm} belum diteliti dan sulit karena data tidak tersedia\\ 
+	\hline
+	2. & Pramanick \textit{et al.} (2021) \cite{pramanick2021momenta} & \textit{MOMENTA: Multimodal Framework for Harmful Memes} & Deteksi meme toksik dan targetnya (menggabungkan konteks visual + teks) & \textit{Framework} multimodal MOMENTA: gabungkan fitur global (CLIP) dan lokal (wajah/objek via VGG-19 + OCR) dengan \textit{attention fusion} & Kinerja unggul, yaitu akurasi +1,3--2,6 poin dibanding \textit{baseline} dengan dua tugas, yaitu deteksi bahaya dan identifikasi target\\ 
+	\hline
+	3. & Kumar \& Nandakumar (2022) \cite{kumar2022hateclipper} & \textit{Hate-CLIPper: Multimodal Hateful Meme Classification based on Cross-modal Interaction of CLIP Features} & Klasifikasi meme kebencian dengan interaksi fitur halus & Arsitektur Hate-CLIPper: menggunakan \textit{embedding} CLIP (gambar dan teks) dan \textit{Feature Interaction Matrix} (\textit{outer-product}) & AUROC 85,8\% pada dataset Hateful Memes (melampaui manusia 82,65\%); generalis di beberapa dataset meme lainnya\\ 
+	\hline
+	4. & Shah \textit{et al.} (2024) \cite{shah2024memeclip} & \textit{MemeCLIP: CLIP for Multimodal Meme Classification} & Klasifikasi meme multimodal dengan label multiperkara (\textit{hate}, \textit{target}, \textit{humor}) & Dataset baru PrideMM (5.063 meme LGBT) dengan label \textit{hate}/\textit{target}/\textit{stance}/\textit{humor}; melatih CLIP dengan adapter ringan & MemeCLIP unggul pada dua dataset nyata (PrideMM dan HarMeme) dibanding metode sebelumnya\\ 
+	\hline
+	5. & Lian \textit{et al.} (2023) \cite{lian2023gpt4v} & \textit{GPT-4V with Emotion: Zero-shot Benchmark for Emotion Recognition} & Evaluasi GPT-4V di tugas pengenalan emosi multimodal & Uji \textit{zero-shot} GPT-4V pada 21 dataset emosi (visual + teks) termasuk analisis sentimen dan ekspresi wajah & GPT-4V kuat di tugas emosi umum dan integrasi multimodal baik, namun lemah mengenali ekspresi mikro khusus\\ 
+	\hline
+\end{longtable}
+\endgroup
+\end{landscape}
+
+
+
+
+\section{Dasar Teori} \label{II.teori}
+Berikut adalah penjelasan mengenai teori-teori yang menjadi landasan dalam penelitian ini, termasuk konsep-konsep utama seperti \textit{data center}, \textit{East-West traffic}, topologi \textit{Fat-Tree}, \textit{Software-Defined Networking} (SDN), \textit{Zero Trust Architecture} (ZTA), \textit{microsegmentation}, \textit{Lateral Movement}, protokol \textit{Secure Shell} (SSH), \textit{OpenDaylight Controller}, dan \textit{OpenFlow}. Penjelasan ini bertujuan untuk memberikan pemahaman yang mendalam mengenai konsep-konsep tersebut serta bagaimana mereka saling terkait dalam penelitian ini.
+
+\subsection{\textit{Data Center}} \label{II.teori10}
+Pusat data \textit{(data center)} adalah sebuah klaster besar yang terdiri dari server dan router yang saling terhubung, yang dirancang dengan tujuan utama untuk mengoptimalkan biaya dan kinerja \cite{Alshahrani2014DCNSimulation}. Pusat data modern telah berevolusi menjadi tulang punggung operasional dari ekosistem bisnis digital, yang secara khusus menampung aplikasi-aplikasi yang sangat penting \textit{(mission-critical)}, data sensitif, dan proses-proses bernilai tinggi bagi perusahaan \cite{Fadare2025ZeroTrust}. Di dalam fasilitas ini, terdapat ratusan ribu komputer skala gudang \textit{(warehouse-scale computers)} khusus, yang umumnya dikemas ke dalam rak-rak dan saling terhubung menggunakan switch agregasi \textit{Top of Rack} (ToR) \cite{Alshahrani2014DCNSimulation}. Secara keseluruhan, arsitektur dari jaringan pusat data mencakup topologi yang menghubungkan server-server tersebut, pengaturan perangkat switch, konfigurasi jaringan pada \textit{end-host
+}, serta protokol komunikasi yang digunakan di dalamnya \cite{Popescu2024ResourceAllocationSurvey}.
+
+Fungsi fundamental dari pusat data adalah mendukung berbagai layanan dan aplikasi komputasi awan \textit{(cloud computing)} yang digunakan oleh masyarakat luas dan perusahaan, seperti pencarian web, jejaring sosial, belanja online, streaming konten, panggilan video, analisis data, komputasi intensif, hingga komputasi ilmiah \cite{Popescu2024ResourceAllocationSurvey}. Saat ini, bentuk pusat data sudah tidak terbatas hanya pada infrastruktur fisik di satu lokasi, melainkan meluas menjadi permadani kompleks yang terdiri dari \textit{hybrid cloud}, simpul komputasi tepi \textit{(edge computing)}, platform virtualisasi, dan layanan microservices terdistribusi \cite{Fadare2025ZeroTrust}. Mengingat perancangan dan pengoperasian sistem ini membutuhkan keahlian yang sangat spesifik dan kompleks, banyak bisnis saat ini beralih ke model komputasi awan, di mana mereka menyewa sumber daya komputasi, penyimpanan, dan jaringan dari perusahaan penyedia layanan \textit{cloud} alih-alih membangun dan mengelola pusat data mereka sendiri \cite{Popescu2024ResourceAllocationSurvey}.
+
+Namun, pertumbuhan eksponensial dalam skala jaringan dan layanan komputasi awan ini menghadirkan tantangan besar, khususnya terkait peningkatan tekanan pada bandwidth yang membuat arsitektur jaringan tradisional tidak lagi mampu memenuhi kebutuhan lalu lintas yang dinamis \cite{Du2024SDNLoadBalancingReview}. Jaringan Data Center \textit{(Data Center Networks / DCN)} kini dituntut untuk mampu melakukan penskalaan \textit{(scalability)} tingkat tinggi dengan tetap menjaga efektivitas biaya \cite{Hammadi2014DCNSurvey}. Oleh karena itu, pengenalan arsitektur SDN melalui protokol \textit{OpenFlow} telah menjadi solusi esensial untuk manajemen dan pemantauan perangkat jaringan secara modern \cite{MiguelAlonso2023OpenFlowDCN}.
+
+
+\subsection{Pola Lalu Lintas Jaringan : \textit{East-West} dan \textit{North-South Traffic}} \label{II.teori9}
+
+Lalu lintas jaringan pusat data secara umum diklasifikasikan menjadi dua pola utama, yaitu lalu lintas \textit{North-South} dan \textit{East-West}. Lalu lintas \textit{North-South} adalah komunikasi yang mengalir ke dalam dan ke luar dari jaringan, seperti pengguna yang mengakses aplikasi atau data yang dikirim kembali ke internet \cite{Perera2026EastWestNorthSouth}. Jenis lalu lintas ini sangat terlihat, mudah dilacak, dan terikat erat dengan pengalaman pengguna secara langsung \cite{Perera2026EastWestNorthSouth}. Sebaliknya, lalu lintas \textit{East-West} adalah komunikasi yang terjadi di dalam jaringan itu sendiri, yakni di antara berbagai layanan, server, kontainer, dan basis data \cite{Perera2026EastWestNorthSouth}. Lalu lintas ini tidak pernah dilihat oleh pengguna eksternal, namun menjadi motor penggerak utama yang menjaga aplikasi modern tetap berjalan di belakang layar \cite{Perera2026EastWestNorthSouth}.
+
+Seiring pergerakan sistem arsitektur modern menuju \textit{microservices} dan platform \textit{cloud}, lalu lintas \textit{East-West} tumbuh dengan sangat cepat sehingga kini mewakili hingga 85\% dari keseluruhan lalu lintas pusat data \cite{Alberro2022DCNRoutingReview}. Dengan porsi dominan sebesar itu, pengamanan jaringan tidak bisa lagi hanya terpaku menjaga "pintu depan" alias lalu lintas \textit{North-South} semata. Terlalu berfokus pada lalu lintas tepi \textit{(edge traffic)} justru membuat kita berisiko kecolongan terhadap insiden krusial yang bermula jauh di jantung jaringan \cite{Perera2026EastWestNorthSouth}. Bahaya utamanya adalah, volume lalu lintas internal yang begitu padat sering kali dimanfaatkan oleh peretas untuk menyembunyikan jejak pergerakan mereka \textit{(lateral movement)}, menciptakan titik buta \textit{(blind spots)} yang sangat sulit dideteksi oleh sistem keamanan tradisional \cite{Maulana2025LateralMovementIDS}. Itulah mengapa pendekatan keamanan tidak boleh lagi berasumsi bahwa jaringan internal sudah pasti aman, menerapkan pengawasan ketat dan arsitektur \textit{Zero Trust} pada lalu lintas \textit{East-West} kini menjadi kunci wajib untuk benar-benar mengunci celah eksploitasi di dalam pusat data \cite{Fadare2025ZeroTrust}.
+
+
+\subsection{\textit{Multimodal Deep learning}} \label{II.teori7}
+Multimodal \textit{deep learning} adalah pendekatan pembelajaran mesin yang memanfaatkan \textit{deep neural networks} untuk mengintegrasikan berbagai modalitas data, seperti teks, gambar, audio, atau video, sehingga model mampu memahami informasi secara lebih kontekstual \cite{ngiam2011multimodal}. Modalitas merujuk pada jenis data, gambar membawa informasi visual spasial, teks membawa informasi semantik dan linguistik, sedangkan audio atau video menangkap informasi temporal \cite{IBM2024multimodal}. Dalam multimodal \textit{deep learning}, setiap modalitas diproses oleh \textit{encoder neural network} tersendiri untuk menghasilkan representasi (\textit{embedding}) yang memodelkan karakteristik modalitas tersebut secara mendalam. \textit{Embedding} dari berbagai modalitas kemudian digabung melalui mekanisme \textit{fusion} agar model dapat menangkap hubungan lintas-modal (\textit{cross-modal relationships}) yang kompleks, sehingga memungkinkan penggabungan keunggulan tiap modalitas dan mengatasi keterbatasan ketika hanya menggunakan satu modalitas. Pendekatan ini pertama kali terapkan oleh Ngiam \textit{et al}. pada tahun, yang menunjukkan bahwa jaringan neural yang dilatih dengan data multimodal mampu mempelajari representasi bersama yang lebih kuat dibandingkan representasi unimodal \cite{ngiam2011multimodal}. Dalam penelitian ini, pendekatan multimodal menjadi penting karena meme sering kali menyampaikan makna melalui hubungan implisit antara teks dan gambar.
+
+
+\subsection{Topologi Jaringan \textit{Fat Tree}} \label{II.teori8}
+\subsubsection{Definisi dan Hierarki \textit{Fat Tree}} \label{II.teori8.1}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figure/fattree.pdf}
+\caption{Contoh topologi Fat-Tree pada pusat data.}
+\label{fig:fat-tree}
+\end{figure}
+
+Salah satu topologi jaringan yang paling banyak diadopsi di pusat data modern adalah \textit{fat tree}, yang menyediakan pola komunikasi yang terukur (\textit{scalable}), toleran terhadap kegagalan (\textit{fault-tolerant}), dan efisien untuk sejumlah besar \textit{host} \cite{Fawzi2025SDNFatTree}. Pada dasarnya, topologi pusat data \textit{Fat-Tree} adalah kasus khusus (\textit{special case}) dari arsitektur jaringan \textit{Clos} yang bersifat \textit{non-blocking}, yang mampu menyediakan \textit{bisection bandwidth} secara konstan antara setiap pasang server di pusat data \cite{Alberro2023BGPFatTree}. Dibandingkan dengan teknik jaringan tradisional yang memakan biaya sangat besar untuk menghasilkan \textit{bandwidth} tingkat tinggi, penggunaan arsitektur \textit{Fat-Tree} memberikan hasil yang signifikan untuk menghantarkan \textit{bandwidth} yang sangat terukur dengan biaya perangkat yang jauh lebih moderat \cite{AlFares2008FatTree}.
+
+Jaringan ini menstrukturkan perangkat kerasnya ke dalam tiga lapisan hierarki utama: lapisan akses (\textit{Edge}/\textit{Access}), lapisan agregasi (\textit{Aggregation}), dan lapisan inti (\textit{Core})  \cite{Fawzi2025SDNFatTree} \cite{AlFares2008FatTree}. Jaringan secara horizontal dibagi menjadi beberapa unit yang disebut \textit{pod}. Di dalam setiap \textit{pod}, terdapat sekumpulan \textit{switch edge} dan \textit{switch aggregation} yang saling terhubung \cite{AlFares2008FatTree}. Seluruh \textit{switch aggregation} dari berbagai \textit{pod} tersebut kemudian dihubungkan secara menyilang ke susunan \textit{switch} teratas di lapisan \textit{core} \cite{AlFares2008FatTree}. Struktur hierarki berlapis ini secara inheren menyediakan redundansi dan jalur ganda (\textit{multipath}) untuk pengiriman data \cite{Fawzi2025SDNFatTree}.\par
+
+
+\subsubsection{\textit{Parameter k dan Kapasitas Jaringan}} \label{II.teori8.2}
+Karakteristik fisik dan kapasitas jaringan dari topologi \textit{Fat-Tree} direpresentasikan oleh sebuah parameter utama berinisial $k$, yang menentukan jumlah \textit{port} jaringan yang terpasang pada setiap \textit{switch} \cite{AlFares2008FatTree}. Dalam model \textit{k-ary Fat-Tree} yang menginterkoneksikan perangkat \textit{switch} komoditas standar, seluruh perangkat memiliki spesifikasi yang seragam, yakni $k$ buah \textit{port} \cite{AlFares2008FatTree}. Berdasarkan parameter tunggal ini, susunan matematis jaringan dapat dihitung menggunakan rumusan berikut \cite{AlFares2008FatTree}:
+
+\begin{enumerate}
+    \item Jumlah pod. Jaringan terdiri dari $k$ pod, sehingga 
+    jumlah pod $= k$.
+
+    \item Jumlah switch per pod. Setiap pod berisi $k$ switch yang 
+    terbagi sama rata: $\frac{k}{2}$ \textit{edge switch} dan $\frac{k}{2}$ 
+    \textit{aggregation switch}, sehingga switch per pod $= k$.
+
+    \item Jumlah core switch. Total switch pada lapisan inti adalah 
+    $\left(\frac{k}{2}\right)^{2}$.
+
+    \item Kapasitas maksimum host. Jumlah total server yang dapat 
+    ditampung oleh seluruh jaringan adalah $\frac{k^3}{4}$.
+\end{enumerate}
+
+\subsubsection*{Perhitungan Spesifik untuk $k=4$}
+
+Untuk mendukung implementasi \textit{microsegmentation} pada penelitian ini,
+digunakan jaringan dengan parameter skala $k = 4$. Dengan mensubstitusikan 
+nilai tersebut ke dalam rumusan matematis di atas, topologi fisik yang terbentuk 
+akan memiliki spesifikasi sebagai berikut:
+
+\begin{itemize}
+	\item Jumlah pod keseluruhan jaringan: $4$ pod
+	\item Jumlah core switch (Lapisan Inti): $\left(\frac{4}{2}\right)^2 = 4$ switch
+	\item Jumlah aggregation switch (Lapisan Agregasi): $\frac{4}{2} \times 4 = 8$ switch
+	\item Jumlah edge switch (Lapisan Akses): $\frac{4}{2} \times 4 = 8$ switch
+	\item Jumlah server maksimum yang terhubung: $\frac{4^3}{4} = 16$ host
+\end{itemize}
+
+\subsubsection{\textit{Keunggulan Full Bisection Bandwidth dan Integrasi SDN}} \label{II.teori8.fatree.sdn}
+Salah satu kelemahan terbesar dari topologi hierarki konvensional adalah terjadinya kongesti (\textit{bottleneck}) lalu lintas data di lapisan \textit{core}. Desain \textit{Fat-Tree} mengatasi tantangan ini dengan mendistribusikan lalu lintas secara merata (\textit{Full Bisection Bandwidth}). Topologi ini secara arsitektural dirancang untuk mendukung rute \textit{Equal-Cost Multi-Path} (ECMP), yang berarti selalu tersedia sekelompok jalur alternatif yang memiliki bobot atau biaya operasional setara untuk mencapai suatu tujuan spesifik \cite{Alberro2023BGPFatTree}.
+
+Kombinasi antara topologi \textit{Fat-Tree} dan \textit{Software-Defined Networking} (SDN) menciptakan sinergi infrastruktur yang luar biasa. Dengan kemampuannya merespons kondisi jaringan secara \textit{real-time}, arsitektur SDN dapat memanfaatkan ketersediaan \textit{multipath} dari \textit{Fat-Tree} tersebut untuk mendistribusikan beban lalu lintas (\textit{load balancing}) secara cerdas \cite{Fawzi2025SDNFatTree}. Apabila terjadi kegagalan pada salah satu \textit{switch} atau kabel jaringan, \textit{controller} SDN dapat secara instan memindahkan rute lalu lintas (\textit{rerouting}) melalui jalur ECMP lain tanpa mengorbankan performa \cite{Fawzi2025SDNFatTree}. Hal ini menjadikan integrasi \textit{Fat-Tree} berskala $k$-ary dan SDN sebagai fondasi yang sangat tangguh (\textit{fault-tolerant}) dan ideal untuk data center modern \cite{Fawzi2025SDNFatTree}.
+
+
+\subsection{Protokol \textit{Secure Shell}} \label{II.teori8.5}
+
+\subsubsection{Pengertian dan Fungsi SSH}
+\textit{Secure Shell} (SSH) adalah protokol jaringan yang dirancang khusus untuk memfasilitasi proses masuk (login) secara aman ke dalam sistem jarak jauh serta mengeksekusi perintah komputasi di dalamnya \cite{Ylonen2015NISTSSH}. Berbeda dengan protokol administrasi pendahulunya seperti \textit{telnet} atau FTP yang beroperasi tanpa perlindungan memadai \cite{Ruambo2025SDPBruteForce}, protokol SSH telah dilengkapi dengan fitur keamanan tingkat lanjut bawaan, yang mencakup autentikasi perangkat, autentikasi pengguna, dan enkripsi data \cite{Ylonen2015NISTSSH}. Di dalam infrastruktur pusat data modern, SSH tidak hanya dipakai oleh administrator jaringan secara interaktif, tetapi juga menjadi mekanisme utama untuk mengotomatisasi interaksi mesin ke mesin, pemeliharaan sistem, serta konfigurasi jaringan \cite{Ylonen2015NISTSSH}.
+
+
+\subsubsection{Cara Kerja Protokol SSH}
+Secara konseptual, protokol SSH beroperasi menggunakan arsitektur klien-server. Proses komunikasi ini diawali dengan negosiasi algoritma enkripsi untuk melindungi jalur pengiriman data, yang kemudian dilanjutkan dengan pembentukan kunci sesi \textit{(session key)} dan autentikasi perangkat server menggunakan kriptografi untuk mencegah serangan intersepsi \textit{(man-in-the-middle)} \cite{Ylonen2015NISTSSH}. Setelah identitas server terverifikasi dengan sah, klien kemudian diwajibkan menyerahkan kredensial autentikasi pengguna baik berupa kata sandi maupun pasangan kunci publik/privat \textit{(public/private keys)} guna mendapatkan hak akses \cite{Ylonen2015NISTSSH}. Apabila seluruh proses verifikasi ini berhasil diselesaikan, sebuah koneksi terenkripsi yang aman akan terbangun dan klien dapat mulai mengendalikan \textit{server} tersebut dari jarak jauh \cite{Ylonen2015NISTSSH}.
+
+\subsubsection{Kerentanan SSH terhadap Serangan \textit{Lateral Movement}}
+Meskipun SSH dibangun di atas standar kriptografi yang sangat kuat, pengelolaannya yang kurang tepat di dalam pusat data sering kali memunculkan celah keamanan yang fatal. Implementasi kontrol akses yang buruk seperti membiarkan kunci identitas bocor, dicuri, atau lupa dihapus setelah tidak digunakan \textit{(unterminated keys)} secara tidak sengaja menciptakan jaring hubungan kepercayaan \textit{(trust relationships)} internal antar-server yang rumit \cite{Ylonen2015NISTSSH}.
+
+Kondisi inilah yang secara langsung membuka jalan bagi peretas untuk melancarkan eksploitasi, seperti serangan tebak kata sandi \textit{(brute-force)} secara sistematis \cite{Ruambo2025SDPBruteForce}. Begitu peretas berhasil meretas dan mendapatkan pijakan awal di satu host, mereka dapat memanfaatkan celah kepercayaan SSH tersebut untuk melakukan penyebaran atau \textit{lateral movement} \cite{Ylonen2015NISTSSH}. Melalui jalur administrasi terenkripsi ini, peretas dapat bergerak leluasa menyebarkan serangan ke berbagai segmen subnet lain untuk mengambil alih server-server kritis, tanpa mudah dicurigai oleh sistem keamanan perimeter tradisional \cite{Joseph2025MicroSegmentation}. \par
+
+
+\subsection{Paradigma Keamanan Perimeter \textit{Tradisional}} \label{II.teori8.6}
+Arsitektur keamanan jaringan konvensional secara historis sangat bergantung pada model pertahanan perimeter, yang pada umumnya dianalogikan sebagai pendekatan "kastil dan parit" \textit{(castle and moat)} \cite{Stevens2025ZTM}. Model tradisional ini muncul pada tahap-tahap awal perkembangan jejaring komputer, di mana infrastruktur suatu organisasi masih bersifat terpusat \textit{(centralized)} dan terbatas pada ruang fisik perkantoran \cite{Wonor2025ZeroTrustMicroSegmentation}. Meskipun metode ini cukup efektif untuk melindungi aset-aset internal dari serangan eksternal, implementasinya sangat bertumpu pada teknologi pembatas seperti \textit{firewall}, sistem deteksi intrusi (IDS), dan gateway keamanan—yang dikerahkan untuk mendefinisikan serta menegakkan batasan \textit{(boundaries)} jaringan \cite{Stevens2025ZTM} \cite{Wonor2025ZeroTrustMicroSegmentation}.
+
+Walaupun demikian, paradigma keamanan \textit{castle and moat} ini memiliki satu kelemahan filosofis yang sangat mendasar. Model ini dikembangkan berdasarkan asumsi sistem yang homogen, di mana segala sesuatu yang berada di dalam batasan jaringan diyakini aman dan dapat dipercayai secara inheren \textit{(trusted)} \cite{Alam2025ZeroTrustMicrosegmentation}. Asumsi kepercayaan implisit \textit{(implicit assumption of trust)} terhadap entitas internal ini menghadirkan risiko keamanan siber yang sangat signifikan. Apabila seorang pelaku serangan berhasil menembus pertahanan lapisan perimeter luar tersebut, mereka secara otomatis akan langsung diberikan kebebasan akses penuh \textit{(unmitigated access)} untuk mengeksploitasi seluruh jaringan internal tanpa halangan berarti \cite{Wonor2025ZeroTrustMicroSegmentation}.
+
+Menyadari besarnya risiko dari kegagalan perimeter tersebut, asumsi keamanan \textit{tradisional} ini mulai dipertanyakan. Fakta bahwa tidak ada satu pun bagian dari jaringan, perangkat, maupun pengguna yang seharusnya dipercaya secara apriori \textit{(a priori trusted)} sekalipun mereka telah berada secara fisik maupun logis di dalam perimeter telah memicu pergeseran paradigma \cite{Alam2025ZeroTrustMicrosegmentation}. Sudut pandang yang berlawanan dengan batasan kepercayaan konvensional inilah yang kemudian mendorong transisi menuju model pertahanan modern, seperti ZTA \cite{Alam2025ZeroTrustMicrosegmentation}.
+
+\subsection{Taktik \textit{Lateral Movement}} \label{II.teori2}
+Setelah sebuah jaringan mengalami penyusupan awal \textit{(initial compromise)}, seorang musuh siber tidak akan langsung berhenti. Mereka akan berupaya untuk menemukan sumber daya sistem, berputar \textit{(pivot)} di antara mesin-host, meningkatkan hak eskalasi mereka \textit{(escalate privileges)}, hingga pada akhirnya mengeksekusi tujuan pamungkas seperti pencurian data atau penghancuran infrastruktur \cite{Miller2025GNNLateralMovement}. Dalam matriks klasifikasi ancaman siber global MITRE ATT\&CK, keseluruhan rantai pergerakan penyusupan ini dinamakan lateral movement dan diklasifikasikan secara spesifik dengan taktik TA0008.
+
+Mendeteksi keberadaan \textit{lateral movement} di dalam jaringan berskala perusahaan \textit{(enterprise-scale environments)} bukanlah perkara mudah bagi sistem keamanan konvensional \cite{Bowman2020LateralMovementGraphAI}. Hal ini disebabkan karena pergerakan lateral memiliki sifat yang saling berkaitan, di mana aktivitasnya terjadi melalui serangkaian interaksi yang berlangsung secara terus-menerus antara berbagai host, pengguna, proses, dan file \cite{Miller2025GNNLateralMovement}. Mengandalkan pertahanan batas jaringan seperti \textit{Intrusion Detection Systems} (IDS) biasa tidak lagi relevan, sebab IDS tersebut terbukti gagal mendeteksi aktivitas musuh yang telah mengantongi pijakan akses yang sah ke dalam sistem jaringan internal \cite{Bowman2020LateralMovementGraphAI}.
+
+Untuk mewujudkan taktik \textit{lateral movement} (TA0008) dari satu titik ke titik lain, musuh mutlak memerlukan kredensial log masuk yang valid. Salah satu mekanisme yang sangat lumrah dipakai adalah memanen \textit{(harvesting)} lalu menyalahgunakan kredensial pengguna yang sah dari kumpulan sistem yang telah berhasil dikuasai sebelumnya \cite{Bowman2020LateralMovementGraphAI}. Proses ini dapat dianalogikan ketika seorang penyerang berhasil masuk ke sebuah \textit{file server}, dan menemukan jejak kata sandi milik administrator \cite{Bowman2020LateralMovementGraphAI}. Dengan kredensial tersebut, sang peretas dapat secara legal mengautentikasi dan menyusup ke mesin lain yang lebih vital seperti \textit{Domain Controller} \cite{Bowman2020LateralMovementGraphAI}. Karena mereka menyusup dengan menggunakan jalur autentikasi biasa yang legal, aktivitas lateral mereka seringkali lolos dari pantauan tanpa membunyikan peringatan deteksi \textit{(trigger alerts)} sama sekali \cite{Bowman2020LateralMovementGraphAI}. \par
+
+\subsection{Eksploitasi Layanan SSH (T1021.004)}  \label{II.teori3}
+Berdasarkan MITRE ATT\&CK, penyalahgunaan protokol administrasi untuk pergerakan lateral diklasifikasikan ke dalam teknik T1021.004 (\textit{Remote Services}: SSH). Dalam skenario serangan ini, musuh akan mengeksploitasi akun dan kredensial yang sah \textit{(valid accounts)} untuk masuk secara jarak jauh ke dalam mesin target menggunakan protokol \textit{Secure Shell} (SSH) \cite{MITRET1021004SSH}. Segera setelah kredensial login berhasil dibajak, penyerang dapat secara leluasa menggunakan koneksi terenkripsi tersebut untuk bergerak secara \textit{lateral} melintasi seluruh sudut jaringan tanpa mudah terdeteksi \cite{MITRET1021004SSH}.
+
+Penggunaan taktik ini terbukti sangat masif dalam lanskap ancaman siber nyata. Berdasarkan laporan intelijen keamanan Mandiant M-Trends (2025), pergerakan lateral menggunakan koneksi SSH tercatat menyumbang angka yang sangat signifikan, yakni merepresentasikan 12,9\% dari keseluruhan metode eksploitasi pergerakan menyamping yang berhasil diamati secara global \cite{Mandiant2025MTrends}. Tingginya angka ini membuktikan bahwa SSH telah menjadi salah satu vektor penyebaran \textit{internal} yang paling diandalkan oleh para penyerang \cite{Mandiant2025MTrends}.
+
+Pola serangan ini terbukti sangat mematikan dalam berbagai skenario eksploitasi peretasan. Berdasarkan studi simulasi serangan lateral movement, proses ini umumnya diinisiasi dengan aktivitas pemindaian port (port scanning) yang kemudian diikuti dengan gempuran brute-force SSH yang melintasi berbagai segmen jaringan \cite{Joseph2025MicroSegmentation}. Begitu peretas berhasil meretas kredensial sebuah sistem yang rentan, mereka akan menginisiasi koneksi SSH pertama (misalnya menuju Subnet 7) \cite{Mabrouk2025LMDG}. Menggunakan kunci autentikasi yang identik, peretas tersebut kemudian langsung melakukan lompatan koneksi selanjutnya untuk menyusup dan meretas Domain Controller utama [6]. Melalui saluran SSH rahasia inilah, operasi pencurian dan pembajakan keamanan pusat data akhirnya dieksekusi \cite{Mabrouk2025LMDG}. \par
+
+
+\subsection{\textit{Software Defined Networking} (SDN)} \label{II.teori1}
+\textit{Software-Defined Networking} (SDN) adalah arsitektur jaringan revolusioner yang dirancang agar dinamis, mudah diskalakan, dan gampang dikelola, sehingga sangat cocok untuk kebutuhan komputasi \textit{data center} modern \cite{Fawzi2025SDNFatTree}. Inti dari paradigma SDN ini sangat sederhana: ia memisahkan \textit{(decoupling)} kecerdasan pengambilan keputusan \textit{(control plane)} dari perangkat keras fisik yang hanya bertugas meneruskan paket data \textit{(data plane)} \cite{\cite{Qasmaoui2021SecureReliableSDN}}. Saat ini, SDN telah diakui secara luas sebagai arsitektur yang membuka pintu jaringan terhadap kontrol aplikasi dan manajemen terpusat \cite{\cite{Qasmaoui2021SecureReliableSDN}}. Konsep mutakhir ini telah berkembang melampaui definisi kaku awalnya yang hanya sebatas memisahkan \textit{control plane} dan \textit{data plane} \cite{\cite{Qasmaoui2021SecureReliableSDN}}.
+
+Dalam implementasinya, melalui komponen seperti \textit{OpenFlow}, SDN menawarkan programabilitas terintegrasi pada peralatan jaringan serta penyederhanaan infrastruktur secara masif \cite{\cite{Qasmaoui2021SecureReliableSDN}}. Di titik inilah, misi utama dari SDN \textit{Controller} sebagai pusat kendali utama jaringan adalah menyediakan lapisan abstraksi jaringan dan berbagai fungsi virtualisasi \cite{\cite{Qasmaoui2021SecureReliableSDN}}. Lapisan abstraksi tersebut bertujuan untuk menutupi kerumitan dari jaringan fisik yang terbentang di bawahnya, sehingga proses konfigurasi menjadi jauh lebih lincah (agile) \cite{\cite{Qasmaoui2021SecureReliableSDN}}. Berkat arsitektur yang terpusat ini, administrator jaringan diberikan keleluasaan untuk memprogram dan mengelola perilaku lalu lintas secara dinamis melalui perangkat lunak, yang pada akhirnya meningkatkan efisiensi, skalabilitas, dan keandalan infrastruktur secara keseluruhan \cite{Fawzi2025SDNFatTree}. \par
+
+\subsection{Arsitektur Tiga Lapisan SDN} \label{II.teori2}
+
+Arsitektur \textit{Software-Defined Networking} (SDN) secara umum terdiri atas tiga lapisan utama, yaitu \textit{Application Plane}, \textit{Control Plane}, dan \textit{Data Plane}. Pemisahan fungsi ke dalam beberapa lapisan ini memungkinkan pengelolaan jaringan menjadi lebih fleksibel, terpusat, dan mudah dikembangkan. Setiap lapisan memiliki peran yang berbeda namun saling berinteraksi untuk mendukung operasi jaringan secara keseluruhan.
+
+\subsubsection{\textit{Application Plane}}
+
+Lapisan ini memanfaatkan kontrol yang disesuaikan (customized control) untuk mempermudah pengembangan dan penerapan layanan serta protokol jaringan baru \cite{Qasmaoui2021SecureReliableSDN}. Karena arsitektur SDN menyembunyikan (abstracting) kompleksitas perangkat keras fisik jaringan, admin dapat dengan mudah menggelar aplikasi baru untuk mengumpulkan informasi jaringan melalui controller \cite{Qasmaoui2021SecureReliableSDN}. Melalui antarmuka manajer (manager interface), penerapan layanan baru seperti firewall, load balancing, dan perutean (routing) bisa dieksekusi secara instan sesuai kebutuhan (on demand) \cite{Qasmaoui2021SecureReliableSDN}. \par
+
+\subsubsection{\textit{Control Plane}}
+
+Lapisan kontrol merupakan komponen sentral dari infrastruktur SDN, di mana sebuah SDN Controller terpusat bertugas merangkum pandangan global (global vision) dari seluruh jaringan \cite{Qasmaoui2021SecureReliableSDN}. Controller menjalankan peran penengah (intermediate operation) dengan menghubungkan aplikasi manajemen di atasnya dengan perangkat data plane di bawahnya \cite{Qasmaoui2021SecureReliableSDN}. Dengan visibilitas global yang luas ini, peran paling krusial dari Controller adalah mengambil keputusan ke mana paket harus dikirim (what goes where) dan melakukan manajemen lalu lintas menggunakan aturan aliran (flow-rules) yang telah ditentukan oleh kebijakan lapisan aplikasi \cite{Qasmaoui2021SecureReliableSDN}.
+
+\subsubsection{\textit{Data Plane} atau \textit{Forwarding Plane}}
+
+Lapisan data, yang berisi peranti keras seperti router dan switch, murni bertanggung jawab untuk mentransmisikan lalu lintas data melintasi jaringan SDN dari sumber ke tujuan \cite{Qasmaoui2021SecureReliableSDN}. Pada arsitektur SDN murni, perangkat keras ini pada dasarnya adalah "sakelar bodoh" (dumb switches) yang hanya memiliki lapisan penerusan data dan tidak memiliki cara untuk mengambil keputusan secara lokal \cite{Qasmaoui2021SecureReliableSDN}. Seluruh operasi transmisi data ini dieksekusi secara mutlak berdasarkan instruksi tabel aturan (flow rules) yang saat ini telah ditanamkan ke dalam perangkat data plane tersebut \cite{Qasmaoui2021SecureReliableSDN}.
+
+\subsection{Protokol Komunikasi \textit{OpenFlow}} \label{II.teori4}
+Agar Controller dan peralatan perangkat keras fisik di bawahnya (underlaying plane equipment) bisa saling berkomunikasi, SDN membutuhkan protokol komunikasi standar \cite{Qasmaoui2021SecureReliableSDN}. Dari berbagai protokol yang ada, \textit{OpenFlow} (OF) adalah standar terbuka yang paling umum dipakai \cite{MiguelAlonso2023OpenFlowDCN}. Lewat kanal OpenFlow inilah, Controller menangani segala bentuk komunikasi dengan lapisan data, termasuk kemampuan untuk mengubah tabel forwarding secara langsung \cite{MiguelAlonso2023OpenFlowDCN}. Proses kerja switch OF berpusat pada mekanisme pencocokan dan tindakan (match and action). Saat paket jaringan masuk, sistem langsung mengecek apakah atribut paket tersebut cocok dengan entri aturan di dalam flow table \cite{MiguelAlonso2023OpenFlowDCN}. Kalau cocok, switch akan langsung mengeksekusi instruksi dari aturan tersebut secara independen.
+
+Namun, kalau tidak ada satu pun aturan yang cocok (table-miss), switch "bodoh" di lapisan data ini tidak punya wewenang logika untuk memikirkan rute sendiri \cite{MiguelAlonso2023OpenFlowDCN}. Alih-alih membuang paket, switch akan mengirimkan paket tersebut naik ke Controller lewat pesan peringatan bernama Packet-In \cite{MiguelAlonso2023OpenFlowDCN}. Mendapat pesan Packet-In tersebut, Controller akan mencarikan arah rute yang sah, dan membalasnya ke bawah dengan pesan Flow-Mod \cite{MiguelAlonso2023OpenFlowDCN}. Pesan Flow-Mod ini menanamkan flow rules baru secara seketika ke dalam memori keras switch. Fitur manajemen langsung (live management) ini sangat menguntungkan, karena IT manajer dapat mendorong aturan aliran (push flow rules) dan mengarahkan ulang lalu lintas secara real-time tanpa perlu mengakses infrastruktur fisik data plane sama sekali \cite{MiguelAlonso2023OpenFlowDCN}, \cite{Qasmaoui2021SecureReliableSDN}. \par
+
+\subsection{\textit{Contrastive Language-Image Pre-training} } \label{II.teori5}
+CLIP (\textit{Contrastive Language--Image Pre-training}) adalah model \textit{vision--language} yang dikembangkan oleh OpenAI untuk mempelajari keterkaitan semantik antara gambar dan teks melalui pembelajaran kontrasif berskala besar. CLIP terdiri atas dua \textit{encoder} terpisah, yaitu \textit{image encoder} berbasis Vision Transformer (ViT), serta \textit{text encoder} berbasis Transformer yang keduanya memetakan gambar dan teks ke dalam ruang \textit{embedding} yang sama. Selama pelatihan, CLIP memanfaatkan 400 juta pasangan gambar--teks dari internet untuk mempelajari \textit{alignment} antar-modalitas dengan menempatkan pasangan yang cocok semakin dekat dan pasangan tidak cocok semakin jauh dalam ruang vektor. Mekanisme pembelajaran ini diformalkan menggunakan \textit{contrastive loss} (InfoNCE), yang dirumuskan sebagai:
+\begin{equationcaptioned}[eq:clip-infoNCE]{
+\begin{aligned}
+\mathcal{L} = -\frac{1}{2N} \sum_{i=1}^{N} \Bigg[
+	&\log \frac{\exp(\cos(f_I(L_i), f_T(T_i))/\tau)}{\sum_{j=1}^{N} \exp(\cos(f_I(L_i), f_T(T_j))/\tau)} \\
+	+ &\log \frac{\exp(\cos(f_T(T_i), f_I(L_i))/\tau)}{\sum_{j=1}^{N} \exp(\cos(f_T(T_i), f_I(L_j))/\tau)}
+\Bigg]
+\end{aligned}
+}{\textit{Contrastive Loss} (InfoNCE) pada CLIP}
+\end{equationcaptioned}
+
+\noindent
+\text{Keterangan:}
+
+\begin{tabular}{l l}
+$\mathcal{L}$ & : fungsi \textit{contrastive loss} \\ 
+$N$ & : jumlah pasangan data dalam satu \textit{batch} \\  
+$L_i$ & : citra ke-$i$ \\ 
+$T_i$ & : teks ke-$i$ yang berpasangan dengan $L_i$ \\ 
+$f_I(\cdot)$ & : fungsi \textit{encoder} citra \\ 
+$f_T(\cdot)$ & : fungsi \textit{encoder} teks \\ 
+$\cos(\cdot,\cdot)$ & : \textit{cosine similarity} \\ 
+$\tau$ & : parameter temperatur \\ 
+$\exp(\cdot)$ & : fungsi eksponensial \\ 
+$\sum_{j=1}^{N}$ & : jumlah seluruh sampel dari 1 hingga N dalam satu \textit{batch} \\ 
+\end{tabular} \\
+
+Gambar \ref{fig:3.clip} di bawah ini mengilustrasikan arsitektur model CLIP yang menerapkan mekanisme dual-encoder untuk mempelajari representasi visual dan tekstual secara bersamaan. Dalam proses ini, \textit{text encoder} dan \textit{image encoder} bekerja secara paralel mengubah sekumpulan input gambar dan teks menjadi vektor fitur \textit{(embedding)} dalam ruang dimensi yang sama. Setiap pasangan gambar-teks yang sesuai dipetakan ke vektor yang berdekatan, sementara pasangan yang tidak sesuai dipisahkan lebih jauh, melalui optimasi fungsi InfoNCE yang memaksimalkan kesamaan kosinus antar \textit{embedding} \cite{Pan2022ContrastiveKCLIP}. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{figure/CLIP.png}
+	\caption{Arsitektur CLIP \cite{Pan2022ContrastiveKCLIP}}
+	\label{fig:3.clip}
+	% {\footnotesize Sumber: Vaswani et al., 2017}
+\end{figure}
+
+CLIP digunakan sebagai ekstraksi fitur gambar \textit{image encoder}, karena kemampuannya dalam memahami representasi visual yang selaras dengan konteks semantik. Selain digunakan dalam model multimodal seperti CLIP, arsitektur Transformer juga menjadi dasar bagi berbagai model bahasa modern yang digunakan untuk memproses teks secara lebih mendalam. Salah satu model tersebut adalah ELECTRA.
+
+\subsection{\textit{Efficiently Learning an Encoder that Classifies Token Replacements Accurately} } \label{II.teori6}
+
+ELECTRA (\textit{Efficiently Learning an Encoder that Classifies Token Replacements Accurately}) merupakan model pra-latih berbasis arsitektur Transformer yang diperkenalkan sebagai alternatif yang lebih efisien dibandingkan pendekatan \textit{Masked Language Modeling} (MLM) seperti pada BERT. Berbeda dengan MLM yang hanya mempelajari representasi dari token yang di-\textit{masking}, ELECTRA menggunakan pendekatan diskriminatif yang disebut \textit{Replaced Token Detection} (RTD), di mana model dilatih untuk membedakan apakah suatu token dalam urutan merupakan token asli atau hasil penggantian oleh model \textit{generator} \cite{clark2020electra}.
+
+Arsitektur ELECTRA terdiri dari dua komponen utama, yaitu \textit{generator} dan \textit{discriminator}. \textit{Generator} bertugas menghasilkan token pengganti berdasarkan skema MLM dalam skala kecil, sedangkan \textit{discriminator} berfungsi untuk mengevaluasi setiap token dalam urutan dan menentukan apakah token tersebut merupakan token asli atau hasil substitusi. Dengan pendekatan ini, proses pembelajaran terjadi pada seluruh token dalam satu urutan, tidak terbatas hanya pada token tertentu seperti pada \textit{Mask Language Modelling}.Gambar \ref{fig:3.electra} di bawah ini menunjukkan arsitektur ELECTRA yang terdiri dari interaksi antara \textit{generator} dan \textit{discriminator} dalam proses pelatihan. Melalui mekanisme ini, ELECTRA mampu mempelajari konteks bahasa secara lebih menyeluruh dibandingkan pendekatan pra-latih tradisional.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{figure/ELECTRA.png}
+	\caption{Arsitektur ELECTRA \cite{clark2020electra}}
+	\label{fig:3.electra}
+\end{figure}
+
+Proses pelatihan ELECTRA dimodelkan melalui fungsi \textit{Replaced Token Detection} (RTD) \textit{loss} sebagai berikut: 
+\\
+
+\begin{equationcaptioned}[eq:rtd-loss]{
+\mathcal{L}_{\text{RTD}} = - \sum_{i=1}^{n} \left[ y_i \log D(x_i) + (1 - y_i)\log \left(1 - D(x_i)\right) \right]
+}{\textit{Replaced Token Detection} (RTD) \textit{Loss} pada ELECTRA}
+\end{equationcaptioned}
+
+\noindent
+\text{Keterangan:}
+
+\begin{tabular}{l l}
+$\mathcal{L}_{RTD}$ & : fungsi \textit{Replaced Token Detection loss} \\ 
+$n$ & : jumlah token dalam satu \textit{batch} \\ 
+$i$ & : indeks token \\  
+$x_i$ & : token ke-$i$ \\ 
+$y_i$ & : label token (0: asli, 1: hasil penggantian) \\ 
+$D(x_i)$ & : probabilitas bahwa token $x_i$ adalah hasil penggantian \\ 
+$\log$ & : fungsi logaritma \\ 
+\end{tabular} \\
+
+dengan $y_i = 1$ jika token merupakan token asli dan $y_i = 0$ jika token merupakan hasil penggantian, serta $D(x_i)$ merupakan probabilitas bahwa token tersebut adalah token asli. Fungsi \textit{loss} ini mendorong model untuk mempelajari representasi kontekstual yang mampu membedakan distribusi token asli dan token hasil substitusi secara efektif. Pendekatan RTD memungkinkan ELECTRA menjadi lebih \textit{sample-efficient} dibandingkan model berbasis MLM, karena seluruh token dalam urutan digunakan dalam proses pembelajaran. Hal ini menjadikan ELECTRA lebih efisien secara komputasi sekaligus mampu menghasilkan representasi linguistik yang lebih kaya dan informatif. Dibandingkan dengan BERT, ELECTRA memiliki keunggulan dalam efisiensi pelatihan dan pemanfaatan data, sehingga lebih efektif digunakan pada dataset dengan ukuran terbatas. Selain itu, kemampuan model dalam mengevaluasi setiap token berdasarkan konteks global menjadikannya cocok untuk tugas klasifikasi teks yang membutuhkan pemahaman kontekstual yang mendalam.
+
+Dalam penelitian ini, ELECTRA digunakan sebagai \textit{text encoder} karena kemampuannya dalam menghasilkan representasi teks yang efisien dan kontekstual. 
+Selain itu, pemilihan ELECTRA juga didasarkan pada ketersediaan model pra-latih yang telah dilatih pada domain teks yang mengandung sinyal \textit{suicidality} atau \textit{self-harm} \cite{sentinet_suicidality}. Model pra-latih pada domain spesifik ini memungkinkan representasi tekstual yang lebih relevan terhadap konteks penelitian, karena telah memiliki pemahaman awal terhadap pola bahasa yang berkaitan dengan ekspresi emosional dan indikasi \textit{self-harm}. Dengan demikian, penggunaan model ini diharapkan dapat meningkatkan kemampuan sistem dalam mendeteksi meme \textit{self-harm} secara lebih akurat.
+
+
+\subsection{\textit{Pre-processing} Data} \label{II.teori11}
+\textit{Pre-processing} data adalah tahap penting  yang bertujuan untuk menyiapkan data mentah agar siap digunakan dalam model. Tahap prapemrosesan data terdiri dari berbagai teknik yang masing-masing dirancang untuk mempersiapkan data dalam bentuk yang sesuai untuk analisis lebih lanjut. Berikut adalah beberapa teknik prapemrosesan data yang digunakan dalam penelitian ini.
+
+
+\subsubsection{\textit{Resize} Gambar} \label{II.teori11.1}
+\textit{Resize} gambar adalah proses mengubah ukuran gambar untuk memenuhi kebutuhan model yang digunakan. Secara matematis, proses ini melibatkan perhitungan rasio antara dimensi gambar awal dan ukuran target. Jika ukuran gambar asli adalah $(W, H)$ dan gambar yang diinginkan berukuran $(W', H')$, maka rasio skala untuk lebar dan tinggi adalah sebagai berikut: 
+\\
+
+\begin{equationcaptioned}[eq:scale-factor]{
+	\text{Scale Factor} = \left( \frac{W'}{W} \right) \left( \frac{H'}{H} \right)
+}{
+Perhitungan Faktor Skala
+}
+\end{equationcaptioned}
+
+\noindent
+\text{Keterangan:}
+
+\begin{tabular}{l l}
+$\text{Scale Factor}$ & : faktor skala perubahan ukuran gambar \\ 
+$W$ & : lebar asli gambar (\textit{width}) \\ 
+$H$ & : tinggi asli gambar (\textit{height}) \\ 
+$W'$ & : lebar gambar setelah diubah ukurannya \\ 
+$H'$ & : tinggi gambar setelah diubah ukurannya \\ 
+
+\end{tabular} \\
+
+\textit{Resize} gambar akan mengubah ukuran citra asli berdasarkan skala ini, yang dapat memperkecil atau memperbesar citra sesuai dengan ukuran yang diinginkan. Dengan memperkecil ukuran gambar, kita dapat mengurangi jumlah parameter yang perlu diproses, meningkatkan efisiensi, dan mengurangi waktu komputasi \cite{Xu2023ImageAugmentationSurvey}.
+
+% \subsubsection{Normalisasi Gambar} \label{II.teori11.2}
+% CLIP (\textit{Contrastive Language--Image Pretraining}) menerapkan normalisasi pada dua tahapan krusial dalam arsitekturnya. Pertama, normalisasi input gambar dilakukan dengan menstandarisasi nilai piksel menggunakan \textit{mean} ($\mu$) dan standar deviasi ($\sigma$) spesifik agar distribusi data selaras dengan \textit{backbone encoder} visual (seperti ResNet atau ViT). Secara matematis, transformasi ini dapat dituliskan sebagai:
+
+% \begin{equationcaptioned}[eq:input_norm]{
+% 	x_{norm} = \frac{x - \mu}{\sigma}
+% }{
+% Normalisasi Input Gambar
+% }
+% \end{equationcaptioned}
+
+% dimana $x$ adalah nilai piksel asli dan $x_{norm}$ adalah input yang diteruskan ke jaringan. 
+
+% Kedua, setelah citra dan teks diproses menjadi \textit{embedding}, CLIP menerapkan \textit{L2-normalization} pada vektor tersebut agar diproyeksikan ke dalam \textit{unit hypersphere}. Jika $v$ adalah vektor fitur keluaran dari \textit{encoder}, maka normalisasi didefinisikan sebagai:
+
+% \begin{equationcaptioned}[eq:l2_norm]{
+% 	v_{norm} = \frac{v}{\|v\|_2} = \frac{v}{\sqrt{\sum_{i=1}^{d} v_i^2}} + h
+% }{
+% Normalisasi Vektor
+% }
+% \end{equationcaptioned}
+
+% Normalisasi vektor pada persamaan \ref{eq:l2_norm} ini krusial karena menjadikan operasi \textit{dot product} setara dengan \textit{cosine similarity} dalam perhitungan \textit{loss} kontrastif, sehingga model dapat mempelajari penyelarasan semantik antara teks dan gambar dengan lebih stabil dan konsisten \cite{Pan2022ContrastiveKCLIP}.
+
+\subsubsection{Augmentasi Data} \label{II.teori11.3}
+Augmentasi data adalah teknik yang digunakan untuk meningkatkan jumlah dan variasi data pelatihan dengan membuat modifikasi pada data asli \cite{shorten2019survey}. Teknik ini sangat penting dalam pembelajaran mesin, terutama ketika dataset yang tersedia terbatas, karena dapat membantu model untuk belajar lebih baik dan mengurangi risiko \textit{overfitting}. Berikut adalah beberapa teknik augmentasi yang digunakan dalam penelitian ini.
+
+\subsubsubsection{\textit{Flip}} \label{II.teori11.3.1}
+
+\textit{Flip} merupakan salah satu teknik augmentasi data pada citra yang bertujuan untuk meningkatkan keragaman \textit{dataset} dengan cara membalik gambar, baik secara horizontal maupun vertikal. Teknik ini memungkinkan model untuk melihat variasi representasi objek yang sama dari sudut pandang yang berbeda tanpa perlu menambah data baru secara manual. Dengan demikian, model dapat belajar pola yang lebih umum dan tidak terlalu bergantung pada orientasi tertentu dari objek dalam gambar. Penerapan \textit{flip} terbukti membantu meningkatkan kemampuan generalisasi model serta membuatnya lebih \textit{robust} terhadap variasi posisi dan arah objek dalam data \cite{Xu2023ImageAugmentationSurvey}.
+
+\subsubsubsection{\textit{Rotation}} \label{II.teori11.3.2}
+
+\textit{Rotation} merupakan teknik augmentasi yang dilakukan dengan memutar gambar ke kanan atau kiri pada suatu sumbu dengan sudut tertentu, biasanya berada pada rentang 1° hingga 359°. Tingkat keamanan \textit{(safety)} dari augmentasi ini sangat ditentukan oleh besar sudut rotasi, karena rotasi yang terlalu ekstrem dapat menyebabkan hilangnya informasi penting pada citra, seperti tepi objek atau struktur yang relevan \cite{Shorten2019ImageDataAugmentation}.
+
+\subsubsubsection{\textit{Color Jitter}} \label{II.teori11.3.3}
+
+\textit{Color Jitter} merupakan teknik augmentasi data fotometrik yang berfungsi memodifikasi atribut visual citra meliputi kecerahan, kontras, saturasi, dan rona secara stokastik tanpa mengubah struktur geometris objek di dalamnya. Penerapan teknik ini bertujuan untuk mensimulasikan variabilitas pencahayaan yang alami terjadi di dunia nyata, sehingga memaksa model untuk mempelajari fitur struktural yang invarian alih-alih bergantung pada bias warna atau intensitas piksel absolut. Mekanisme distorsi warna ini terbukti efektif dalam meningkatkan kemampuan generalisasi model serta memitigasi risiko \textit{overfitting} akibat keterbatasan variasi visual pada data latih \cite{Shorten2019ImageDataAugmentation}.
+
+\subsection{Evaluasi} \label{II.teori12}
+Evaluasi merupakan tahap penting dalam menilai performa model klasifikasi, terutama pada tugas sensitif seperti deteksi konten \textit{self-harm} dalam meme. Evaluasi umumnya dilakukan menggunakan \textit{confusion matrix} yang menggambarkan hubungan antara prediksi model dan kondisi sebenarnya \cite{fawcett2006introduction}. Struktur \textit{confusion matrix} dapat dilihat pada Tabel~\ref{table:confmatrix}.
+
+\begin{table}[H]
+	\centering
+	\caption{\textit{Confusion Matrix}}
+	\label{table:confmatrix}
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{>{\centering\arraybackslash}m{3.6cm} >{\centering\arraybackslash}m{2.5cm} >{\centering\arraybackslash}m{2.5cm}}
+		\hline
+		\textbf{\textit{Actual $\backslash$ Predicted}} & \textbf{\textit{Positive}} & \textbf{\textit{Negative}} \\
+		\hline
+		\textit{Positive} & TP & FN \\
+		\hline
+		\textit{Negative} & FP & TN \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\noindent
+\text{Keterangan:}
+
+\begin{tabular}{l l}
+TP & : \textit{True Positive}, prediksi positif yang sesuai dengan kondisi aktual \\ 
+TN & : \textit{True Negative}, prediksi negatif yang sesuai dengan kondisi aktual \\ 
+FP & : \textit{False Positive}, prediksi positif namun kondisi aktual negatif \\ 
+FN & : \textit{False Negative}, prediksi negatif namun kondisi aktual positif \\ 
+\end{tabular} \\
+
+Berdasarkan elemen di atas, beberapa metrik evaluasi dapat dihitung. 
+\textit{Accuracy} mengukur proporsi prediksi benar terhadap seluruh sampel, 
+namun sering tidak cukup representatif ketika data tidak seimbang 
+(\textit{imbalanced}) seperti pada deteksi \textit{self-harm} meme \cite{sokolova2009systematic}. \textit{Precision} mengukur tingkat ketepatan prediksi kelas positif, sedangkan 
+\textit{Recall} mengukur kemampuan model dalam menangkap seluruh sampel positif. 
+Keduanya penting karena kesalahan \textit{False Negative} (FN) pada deteksi 
+konten \textit{self-harm} berpotensi membahayakan pengguna. 
+Untuk menyeimbangkan \textit{precision} dan \textit{recall} digunakan \textit{F1-score}, yaitu 
+rata-rata harmonik keduanya, yang efektif untuk dataset tidak seimbang 
+\cite{powers2020evaluationprecisionrecallfmeasure}.
+
+Secara matematis, metrik-metrik evaluasi dirumuskan sebagai berikut:
+
+\begin{equationcaptioned}[eq:accuracy]{
+\textit{Accuracy} = 
+\frac{TP + TN}{TP + TN + FP + FN}
+}{
+Perhitungan \textit{Accuracy}
+}
+\end{equationcaptioned}
+
+\begin{equationcaptioned}[eq:precision]{
+\textit{Precision} = 
+\frac{TP}{TP + FP}
+}{
+Perhitungan \textit{Precision}
+}
+\end{equationcaptioned}
+
+\begin{equationcaptioned}[eq:recall]{
+\textit{Recall} = 
+\frac{TP}{TP + FN}
+}{
+Perhitungan \textit{Recall}
+}
+\end{equationcaptioned}
+
+\begin{equationcaptioned}[eq:f1-score]{
+\textit{F1} = 
+2 \times 
+\frac{
+	\textit{Precision} \times \textit{Recall}
+}{
+	\textit{Precision} + \textit{Recall}
+}
+}{
+Perhitungan \textit{F1-Score}
+}
+\end{equationcaptioned}
+
+Kombinasi dari seluruh metrik tersebut memberikan gambaran evaluasi yang lebih komprehensif dibandingkan hanya menggunakan \textit{accuracy} saja, terutama karena model untuk deteksi \textit{self-harm} harus sensitif terhadap kesalahan pada kelas positif. Evaluasi yang menyeluruh ini penting untuk memastikan model tidak hanya akurat secara keseluruhan, tetapi juga efektif dalam mengidentifikasi konten berisiko tinggi. \par
